@@ -1,0 +1,13 @@
+{
+  "negotiation_thresholds": {
+    "single_batch_amount_min": 20000,
+    "carry_amount_min": 50000,
+    "key_carry_amount_min": 200000,
+    "key_repeat_batches": 3,
+    "key_repeat_amount_min": 100000,
+    "capital_days_min": 30,
+    "bind_ratio_min": 0.10,
+    "key_bind_ratio_min": 0.25,
+    "carry_ratio_min": 0.20
+  }
+}

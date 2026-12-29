@@ -1,0 +1,10 @@
+{
+  "default_safety_stock": 10.0,
+  "default_lead_time_days": 7,
+  "default_moq": 0.0,
+  "default_mindel": 0.0,
+  "default_mult": 1.0,
+  "default_scrap_rate": 0.02,
+  "rounding_tolerance": 0.000001,
+  "overdue_grace_days": 0
+}

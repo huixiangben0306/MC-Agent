@@ -1,0 +1,11 @@
+你是本项目的 AI 编码工程师。基于已批准的阶段 0 审计报告，实施阶段 1（v0.8.0 模型侧工具调用中心）的**计划编制**。本次只输出文件变更计划与测试计划，不修改任何代码，等待项目负责人批准后才可编码。工作区：D:\AI\MC-v1.0\10_TRAE工作区\MC-Agent；规范见 00_共享基线\02_方案与规范 与 05_任务书。
+
+阶段 1 目标：把对话能力做成模型可调用的工具，消除「答非所问」的架构根因。四个动作（注意：动作①的表述已按阶段 0 审计 R5 修正——v0.7.1 的 ui\llm_adapter.py 全文没有任何 tool_calls 解析处，_call_llm 只读 choices[0].message.content、payload 不含 tools 字段，故动作①是「新增」而非「修复既有解析处」）：① 在 ui\llm_adapter.py 新增 tool_calls 请求与解析路径（请求 payload 增加 tools 字段、解析 choices[0].message.tool_calls），并在解析处补 arguments 归一化（dict/list 用 json.dumps 转字符串）；② 新增 agent\tool_registry.py 与 rules\tools.json，注册 get_runtime_info、search_knowledge_base、get_conversation_context 三件只读元工具，写清 description、输入/输出 Schema、权限级别、超时与错误码；③ 新增 agent\executor.py 与 agent\audit.py，实现白名单校验、Schema 校验、结构化错误返回、调用日志，设置最大执行步数、超时与预算；④ ui\main_window.py 的 _send() 改走执行器。
+
+首个可验收小任务（阶段 0 放行单带入，须走批准流程，计划中单列）：R2——tests/test_mom_adapter_demand_date.py 的 MOM_DIR 指向 00_共享基线\03_业务口径（判据：修正后 pytest 应 95 passed / 0 skipped）；R3——.verify/mcp_verify.py 路径改为基线检出（判据：九工具 ALL_9_TOOLS_OK 且 cwd=基线检出）；R4——pyproject.toml、api/server.py、README、智能体清单版本串统一 v0.7.1；R12——api/mom_adapter.py 补「汇总」尾行过滤与 04 表 AI生成行口径（严格口径 30 行有效计划）。以上四项建议列为计划的前置小任务，逐个可独立验收。
+
+请输出：① 文件变更计划（逐文件：路径、动作、改动要点、预计影响、保护级别）；② 测试计划（对应用例来源为 DSH 阶段 0 输出的验收用例）；③ 依赖评估（明确不得新增依赖）；④ 风险与回退方案；⑤ 分几次提交、每次提交的可验收小任务与提交说明写法。
+
+禁止：修改 core\mrp_engine.py、core\models.py、rules\rules.json、rules\params.json、database\、ui\export_report.py、ui\export_word.py；禁止并行修改同一核心文件；禁止让大模型参与任何数值计算；禁止在模型身份与知识库状态上让模型猜测，必须读真实配置与 health_check() 实测；禁止新增依赖。
+
+输出要求：中文、非程序员可看懂；末尾明确写「本计划待批准后执行」，并列出你认为需要项目负责人拍板的待确认项。

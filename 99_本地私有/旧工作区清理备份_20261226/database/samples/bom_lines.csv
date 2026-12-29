@@ -1,0 +1,5 @@
+parent_id,child_id,qty_per,scrap_rate
+P-AL,AL-2001,1,0
+P-EL,EL-4003,1,0
+P-HAR,M-1001,6,0
+P-HAR,M-1004,2.6,0

@@ -1,0 +1,22 @@
+Option Explicit
+' MC Agent launcher - double click to start the GUI
+' Fix: use window style 1 (show) instead of 0 (hidden), which hid the Qt window.
+Dim pyExe, appDir, mainPy, fso, wsh
+appDir = "D:\AI\MC-Agent"
+pyExe = "C:\Users\xiaod\AppData\Local\Programs\Python\Python312\pythonw.exe"
+mainPy = appDir & "\main.py"
+
+Set fso = CreateObject("Scripting.FileSystemObject")
+If Not fso.FileExists(pyExe) Then
+   MsgBox "Python runtime not found: " & vbCrLf & pyExe, 16, "MC Agent - Launch Error"
+   WScript.Quit 1
+End If
+If Not fso.FileExists(mainPy) Then
+   MsgBox "Main program not found: " & vbCrLf & mainPy, 16, "MC Agent - Launch Error"
+   WScript.Quit 1
+End If
+
+Set wsh = CreateObject("WScript.Shell")
+wsh.CurrentDirectory = appDir
+' 1 = activate and show window (0 = hidden, which hides the Qt GUI)
+wsh.Run """" & pyExe & """ """ & mainPy & """", 1, False

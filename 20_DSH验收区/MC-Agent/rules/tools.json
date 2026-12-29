@@ -1,0 +1,94 @@
+{
+  "version": "v0.8.0",
+  "note": "阶段 1 只读元工具注册表。权限一期仅 read_only；executor 按白名单+Schema 校验执行。禁止注册任何写操作或计算覆写工具。",
+  "tools": [
+    {
+      "name": "get_runtime_info",
+      "description": "查询本智能体的真实运行环境：连接的大模型名与来源、是否已配置 API Key、本地知识库（WeKnora）实时连通状态、程序版本。回答「你连了哪个大模型」「知识库通了吗」这类问题时必须先调用本工具读真实配置，严禁凭猜测回答。只报告 Key 是否已配置，永不输出 Key 内容。",
+      "permission": "read_only",
+      "timeout_s": 10,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": ["all", "model", "kb"],
+            "description": "可选，返回侧重点，默认 all"
+          }
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "model": {"type": "string", "description": "配置的模型名"},
+          "base_url": {"type": "string", "description": "模型服务地址"},
+          "llm_key_configured": {"type": "boolean", "description": "是否已配置 Key（不返回 Key 本身）"},
+          "kb_status": {"type": "string", "description": "知识库连通状态：online/offline/unconfigured"},
+          "kb_base_url": {"type": "string", "description": "知识库服务地址"},
+          "version": {"type": "string", "description": "程序版本串"}
+        },
+        "required": ["model", "llm_key_configured", "kb_status", "version"]
+      },
+      "error_codes": {
+        "E_INTERNAL": "读取配置异常"
+      }
+    },
+    {
+      "name": "search_knowledge_base",
+      "description": "检索本地口径知识库（WeKnora，离线时回退 SQLite FTS5）中的制度条款与业务口径原文，返回带出处的命中条目。回答制度/口径类问题（如采购提前期、批量滚存规则）时必须调用本工具，引用原文与出处；检索无结果时如实说明「知识库无此内容」，严禁用模型常识冒充制度。",
+      "permission": "read_only",
+      "timeout_s": 10,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "description": "检索问题或关键词"},
+          "top_k": {"type": "integer", "description": "可选，返回条数，默认 5，上限 10"}
+        },
+        "required": ["query"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "source": {"type": "string", "description": "weknora / fts5 / none"},
+          "hits": {
+            "type": "array",
+            "description": "命中条目：title/content/score/knowledge_base_id"
+          }
+        },
+        "required": ["source", "hits"]
+      },
+      "error_codes": {
+        "E_BAD_ARGS": "query 缺失或类型错误",
+        "E_KB_OFFLINE": "WeKnora 不可达且本地兜底也无结果",
+        "E_TIMEOUT": "检索超时",
+        "E_NOT_FOUND": "知识库无相关内容（hits 为空且如实返回，不冒充已检索）"
+      }
+    },
+    {
+      "name": "get_conversation_context",
+      "description": "获取当前会话的近期对话轮次与最近一次 MRP 引擎计算结果摘要（订单数/物料数/缺料项/采购建议项及关键数值）。用户要求「基于刚才的结果」补充说明时必须调用本工具复用既有数值，严禁重新计算或改动任何数值。",
+      "permission": "read_only",
+      "timeout_s": 10,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "turns": {"type": "integer", "description": "可选，返回最近轮数，默认 6，上限 10"}
+        },
+        "required": []
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "history": {"type": "array", "description": "近期对话轮次 [{q, a}]"},
+          "last_result_summary": {"type": "string", "description": "最近一次引擎结果摘要；未计算时为「尚未计算」"}
+        },
+        "required": ["history", "last_result_summary"]
+      },
+      "error_codes": {
+        "E_BAD_ARGS": "turns 类型错误",
+        "E_INTERNAL": "会话状态读取异常"
+      }
+    }
+  ]
+}

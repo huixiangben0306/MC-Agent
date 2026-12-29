@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-journal
+build/
+dist/
+*.spec
+!MC智能体.spec
+.pkgdist*/
+.pkgwork*/
+rules/llm_config.json
+rules/kb_config.json
+Logs/
